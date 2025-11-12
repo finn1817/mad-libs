@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Libs - Enter Your Words!</title>
+    <link rel="stylesheet" href="theme-manager.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #ff6b6b;
+            text-shadow: 3px 3px 0px #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #95a5a6;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #ff6b6b;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            transform: scale(1.1);
+        }
+
+        .words-form {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .word-group {
+            margin-bottom: 25px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .word-label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4ecdc4;
+        }
+
+        .word-example {
+            display: block;
+            font-size: 0.9rem;
+            color: #95a5a6;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .word-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.1rem;
+            border: 3px solid #4ecdc4;
+            border-radius: 10px;
+            font-family: 'Comic Sans MS', cursive;
+            transition: border-color 0.3s;
+        }
+
+        .word-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .words-form {
+                padding: 20px;
+            }
+
+            .theme-toggle, .back-button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">← Back</a>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+    <div class="header">
+        <h1>📝 Fill in the Blanks! 📝</h1>
+        <p class="subtitle">Enter your words below (be creative!)</p>
+    </div>
+
+    <form class="words-form" id="wordsForm">
+        <div id="inputsContainer"></div>
+        <button type="submit" class="submit-button">Create My Mad Lib! 🎉</button>
+    </form>
+
+    <script src="theme-manager.js"></script>
+    <script>
+        // Examples for each word type
+        const examples = {
+            'NOUN': 'banana, skateboard, grandma',
+            'VERB': 'jumping, dancing, screaming',
+            'ADJECTIVE': 'slimy, gigantic, sparkly',
+            'ADVERB': 'quickly, loudly, awkwardly',
+            'PLURAL_NOUN': 'donuts, zombies, puppies',
+            'VERB_PAST': 'exploded, giggled, slithered',
+            'BODY_PART': 'elbow, nose, toe',
+            'PLACE': 'haunted house, moon, bathroom',
+            'FOOD': 'pizza, pickle juice, candy',
+            'ANIMAL': 'unicorn, penguin, dragon',
+            'NAME': 'Bob, Princess Sparkles, Dr. Doom',
+            'COLOR': 'neon pink, invisible, rainbow',
+            'NUMBER': '42, 1000, 7',
+            'EXCLAMATION': 'Wow!, Yikes!, Holy Moly!',
+            'LIQUID': 'chocolate milk, lava, soap',
+            'VERB_ING': 'wiggling, burping, flying',
+            'OCCUPATION': 'ninja, astronaut, wizard',
+            'CELEBRITY': 'Beyoncé, Spider-Man, Einstein',
+            'EMOTION': 'grumpy, excited, confused',
+            'SOUND': 'BOOM!, meow, SPLAT!'
+        };
+
+        // Parse passage and extract needed words
+        function parsePassage() {
+            const passageContent = localStorage.getItem('passageContent');
+            if (!passageContent) {
+                alert('No story selected! Redirecting...');
+                window.location.href = 'index.html';
+                return [];
+            }
+
+            // Extract all placeholders like **NOUN**, **VERB**, etc.
+            const regex = /\*\*([A-Z_]+)\*\*/g;
+            const matches = [];
+            let match;
+
+            while ((match = regex.exec(passageContent)) !== null) {
+                matches.push(match[1]);
+            }
+
+            return matches;
+        }
+
+        // Create input fields
+        function createInputs() {
+            const container = document.getElementById('inputsContainer');
+            const wordTypes = parsePassage();
+
+            if (wordTypes.length === 0) {
+                container.innerHTML = '<p>No words needed for this story!</p>';
+                return;
+            }
+
+            wordTypes.forEach((wordType, index) => {
+                const group = document.createElement('div');
+                group.className = 'word-group';
+                group.style.animationDelay = `${index * 0.1}s`;
+
+                const label = document.createElement('label');
+                label.className = 'word-label';
+                label.textContent = `${index + 1}. ${wordType.replace(/_/g, ' ')}`;
+
+                const example = document.createElement('span');
+                example.className = 'word-example';
+                example.textContent = `Example: ${examples[wordType] || 'something fun!'}`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'word-input';
+                input.name = `word_${index}`;
+                input.required = true;
+                input.placeholder = `Enter a ${wordType.toLowerCase().replace(/_/g, ' ')}...`;
+
+                group.appendChild(label);
+                group.appendChild(example);
+                group.appendChild(input);
+                container.appendChild(group);
+            });
+        }
+
+        // Handle form submission
+        document.getElementById('wordsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const words = [];
+
+            for (let value of formData.values()) {
+                words.push(value);
+            }
+
+            // Save words to localStorage
+            localStorage.setItem('userWords', JSON.stringify(words));
+
+            // Redirect to generated page
+            window.location.href = 'generated.html';
+        });
+
+        // Initialize page
+        createInputs();
+    </script>
+</body>
+</html>

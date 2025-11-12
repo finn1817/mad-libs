@@ -1,0 +1,31 @@
+/* Light Theme (Default) */
+body {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: #2c3e50;
+}
+
+/* Dark Theme */
+body.dark-mode {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: #ecf0f1;
+}
+
+body.dark-mode .word-input {
+    background: #34495e;
+    color: #ecf0f1;
+    border-color: #4ecdc4;
+}
+
+body.dark-mode .words-form,
+body.dark-mode .story-container,
+body.dark-mode .download-container {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .word-example {
+    color: #bdc3c7;
+}
+
+body.dark-mode .subtitle {
+    color: #bdc3c7;
+}

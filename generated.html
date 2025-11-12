@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Libs - Your Story!</title>
+    <link rel="stylesheet" href="theme-manager.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #ff6b6b;
+            text-shadow: 3px 3px 0px #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #95a5a6;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #ff6b6b;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            transform: scale(1.1);
+        }
+
+        .story-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .story-title {
+            font-size: 2rem;
+            color: #4ecdc4;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .story-content {
+            font-size: 1.3rem;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        .user-word {
+            color: #ff6b6b;
+            font-weight: bold;
+            background: rgba(255, 107, 107, 0.2);
+            padding: 2px 8px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 0 2px;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .story-container {
+                padding: 25px;
+            }
+
+            .story-content {
+                font-size: 1.1rem;
+            }
+
+            .theme-toggle, .back-button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .action-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="words.html" class="back-button">← Back</a>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+    <div class="header">
+        <h1>🎊 Your Mad Lib! 🎊</h1>
+        <p class="subtitle">Check out your hilarious creation!</p>
+    </div>
+
+    <div class="story-container">
+        <h2 class="story-title" id="storyTitle"></h2>
+        <div class="story-content" id="storyContent"></div>
+    </div>
+
+    <div class="buttons-container">
+        <a href="ending.html" class="action-button download-btn">Save & Download 💾</a>
+        <a href="index.html" class="action-button play-again-btn">Play Again! 🔄</a>
+    </div>
+
+    <script src="theme-manager.js"></script>
+    <script>
+        function generateStory() {
+            const passageContent = localStorage.getItem('passageContent');
+            const userWords = JSON.parse(localStorage.getItem('userWords'));
+
+            if (!passageContent || !userWords) {
+                alert('Missing data! Redirecting...');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Get title (first line)
+            const lines = passageContent.split('\n');
+            const title = lines[0].trim();
+            const content = lines.slice(1).join('\n');
+
+            // Replace placeholders with user words
+            let finalStory = content;
+            let wordIndex = 0;
+
+            finalStory = finalStory.replace(/\*\*[A-Z_]+\*\*/g, function(match) {
+                const userWord = userWords[wordIndex];
+                wordIndex++;
+                return `<span class="user-word">${userWord}</span>`;
+            });
+
+            // Display the story
+            document.getElementById('storyTitle').textContent = title;
+            document.getElementById('storyContent').innerHTML = finalStory;
+
+            // Save final story for download
+            const plainTextStory = content.replace(/\*\*[A-Z_]+\*\*/g, function(match) {
+                const idx = content.split(/\*\*[A-Z_]+\*\*/).indexOf(match);
+                return userWords[idx] || match;
+            });
+
+            // Better replacement for plain text
+            let plainFinal = content;
+            let plainIndex = 0;
+            plainFinal = plainFinal.replace(/\*\*[A-Z_]+\*\*/g, function(match) {
+                return userWords[plainIndex++] || match;
+            });
+
+            localStorage.setItem('finalStory', `${title}\n\n${plainFinal}`);
+        }
+
+        generateStory();
+    </script>
+</body>
+</html>
