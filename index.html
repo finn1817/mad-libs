@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Libs - Choose Your Adventure!</title>
+    <link rel="stylesheet" href="theme-manager.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #ff6b6b;
+            text-shadow: 3px 3px 0px #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #95a5a6;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .stories-container {
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .story-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: white;
+            text-align: center;
+        }
+
+        .story-card:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .story-card:nth-child(2n) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .story-card:nth-child(3n) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .story-card:nth-child(4n) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .story-card:nth-child(5n) {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .story-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .story-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #95a5a6;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .stories-container {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+
+    <div class="header">
+        <h1>🎉 MAD LIBS 🎉</h1>
+        <p class="subtitle">Choose your hilarious adventure!</p>
+    </div>
+
+    <div class="stories-container" id="storiesContainer">
+        <div class="loading">Loading stories...</div>
+    </div>
+
+    <script src="theme-manager.js"></script>
+    <script>
+        // Emoji options for random selection
+        const emojis = ['🦖', '🚀', '🍕', '🎸', '🏴‍☠️', '🧙‍♂️', '👽', '🦄', '🍔', '🎭', '🏖️', '🎪', '🧛‍♀️', '🤖', '🐙'];
+
+        // Load all passages and display them
+        async function loadStories() {
+            const container = document.getElementById('storiesContainer');
+            container.innerHTML = '';
+
+            // List of all passage files
+            const passages = [
+                'passage1.txt',
+                'passage2.txt',
+                'passage3.txt',
+                'passage4.txt',
+                'passage5.txt',
+                'passage6.txt',
+                'passage7.txt',
+                'passage8.txt',
+                'passage9.txt',
+                'passage10.txt',
+                'passage11.txt',
+                'passage12.txt',
+                'passage13.txt',
+                'passage14.txt',
+                'passage15.txt'
+            ];
+
+            for (let i = 0; i < passages.length; i++) {
+                try {
+                    const response = await fetch(`passages/${passages[i]}`);
+                    const text = await response.text();
+                    const lines = text.split('\n');
+                    const title = lines[0].trim();
+
+                    const card = document.createElement('div');
+                    card.className = 'story-card';
+                    card.innerHTML = `
+                        <div class="story-emoji">${emojis[i % emojis.length]}</div>
+                        <div class="story-title">${title}</div>
+                    `;
+                    card.onclick = () => selectStory(passages[i], text);
+                    container.appendChild(card);
+                } catch (error) {
+                    console.error(`Error loading ${passages[i]}:`, error);
+                }
+            }
+        }
+
+        function selectStory(filename, content) {
+            // Save selected story to localStorage
+            localStorage.setItem('selectedPassage', filename);
+            localStorage.setItem('passageContent', content);
+            localStorage.removeItem('userWords'); // Clear previous words
+            localStorage.removeItem('finalStory'); // Clear previous story
+
+            // Redirect to words input page
+            window.location.href = 'words.html';
+        }
+
+        // Load stories on page load
+        loadStories();
+    </script>
+</body>
+</html>
